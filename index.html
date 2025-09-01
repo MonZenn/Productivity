@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter System</title>
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Hunter System">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiBmaWxsPSIjMWExYTJlIi8+CjxwYXRoIGQ9Ik05MCA0MEw2MCA4MEw5MCA5MEwxMjAgODBMOTAgNDBaIiBmaWxsPSIjZmZkNzAwIi8+CjxwYXRoIGQ9Ik05MCA5MEw2MCA4MEw2MCA5MEw5MCA5MEwxMjAgOTBMMTIwIDgwTDkwIDkwWiIgZmlsbD0iI2ZmZDcwMCIvPgo8L3N2Zz4K">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ffd700;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        
+        .system-container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .system-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .system-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 0 0 10px #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        .username-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .username {
+            font-size: 18px;
+            background: transparent;
+            border: none;
+            color: #ffd700;
+            text-align: center;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            outline: none;
+            border-bottom: 1px solid #ffd700;
+            padding: 5px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .exp-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #ffd700;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .tasks-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 5px #ffd700;
+        }
+        
+        .task-item {
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffd700;
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .task-checkbox.completed {
+            background: #ffd700;
+        }
+        
+        .task-checkbox.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #1a1a2e;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .task-name {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ffd700;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .task-exp {
+            font-size: 12px;
+            opacity: 0.8;
+            flex-shrink: 0;
+        }
+        
+        .delete-task {
+            background: none;
+            border: none;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            flex-shrink: 0;
+        }
+        
+        .add-task-btn {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px dashed #ffd700;
+            border-radius: 8px;
+            color: #ffd700;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-task-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .end-day-section {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .end-day-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .success-btn {
+            background: rgba(0, 255, 0, 0.1);
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+        
+        .success-btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+        
+        .safe-btn {
+            background: rgba(255, 255, 0, 0.1);
+            border-color: #ffff00;
+            color: #ffff00;
+        }
+        
+        .safe-btn:hover {
+            background: rgba(255, 255, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        .fail-btn {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+        
+        .fail-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ffd700;
+        }
+        
+        .modal-message {
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 25px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .modal-btn.cancel {
+            border-color: #ff4444;
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+        
+        .modal-btn.cancel:hover {
+            background: rgba(255, 68, 68, 0.2);
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.3);
+        }
+        
+        .level-up-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700;
+            z-index: 2000;
+            animation: levelUpPulse 2s ease-out;
+            pointer-events: none;
+        }
+        
+        @keyframes levelUpPulse {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            background: rgba(255, 215, 0, 0.1);
+            font-weight: 700;
+            font-size: 14px;
+            text-shadow: 0 0 5px #ffd700;
+        }
+        
+        @media (max-width: 480px) {
+            .system-container {
+                padding: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .end-day-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="system-container">
+        <div class="system-header">
+            <div class="system-title">HUNTER SYSTEM</div>
+            <div class="username-container">
+                <input type="text" class="username" id="username" placeholder="Enter your name" maxlength="20">
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">LEVEL</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">TITLE</div>
+                    <div class="stat-value" id="title">Novice</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">RANK</div>
+                    <div class="stat-value rank-badge" id="rank">C</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">TASKS COMPLETED</div>
+                    <div class="stat-value" id="tasksCompleted">0</div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">EXPERIENCE</div>
+                <div class="stat-value" id="exp">0 / 100</div>
+                <div class="exp-bar">
+                    <div class="exp-fill" id="expFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tasks-section">
+            <div class="section-title">DAILY TASKS</div>
+            <div id="dailyTasks"></div>
+        </div>
+        
+        <div class="tasks-section">
+            <div class="section-title">SPECIAL TASKS</div>
+            <div id="specialTasks"></div>
+            <button class="add-task-btn" onclick="addSpecialTask()">+ ADD SPECIAL TASK</button>
+        </div>
+        
+        <div class="end-day-section">
+            <button class="end-day-btn success-btn" onclick="endDay('success')">SUCCESS</button>
+            <button class="end-day-btn safe-btn" onclick="endDay('safe')">SAFE</button>
+            <button class="end-day-btn fail-btn" onclick="endDay('fail')">FAIL</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-message" id="modalMessage"></div>
+            <div class="modal-buttons" id="modalButtons"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => console.log('SW registered'))
+                .catch(error => console.log('SW registration failed'));
+        }
+        
+        // Game State
+        let gameState = {
+            username: '',
+            level: 1,
+            exp: 0,
+            tasksCompleted: 0,
+            dailyTasks: [
+                { name: 'Morning Exercise', completed: false },
+                { name: 'Study/Work Session', completed: false },
+                { name: 'Healthy Meal', completed: false },
+                { name: 'Evening Reflection', completed: false }
+            ],
+            specialTasks: []
+        };
+        
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('hunterSystemData');
+            if (saved) {
+                gameState = { ...gameState, ...JSON.parse(saved) };
+            }
+        }
+        
+        // Save game state to localStorage
+        function saveGameState() {
+            localStorage.setItem('hunterSystemData', JSON.stringify(gameState));
+        }
+        
+        // Get title based on level
+        function getTitle(level) {
+            if (level >= 100) return 'Due Monarch';
+            if (level >= 75) return 'Task Reaper';
+            if (level >= 50) return 'Master';
+            if (level >= 25) return 'Experienced Player';
+            return 'Novice';
+        }
+        
+        // Get rank based on tasks completed
+        function getRank(tasksCompleted) {
+            const rankLevel = Math.floor(tasksCompleted / 5);
+            const ranks = ['C', 'B', 'A', 'A+', 'S', 'SS', 'SSS'];
+            return ranks[Math.min(rankLevel, ranks.length - 1)];
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('username').value = gameState.username;
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('title').textContent = getTitle(gameState.level);
+            document.getElementById('rank').textContent = getRank(gameState.tasksCompleted);
+            document.getElementById('tasksCompleted').textContent = gameState.tasksCompleted;
+            
+            const expNeeded = 100;
+            document.getElementById('exp').textContent = `${gameState.exp} / ${expNeeded}`;
+            document.getElementById('expFill').style.width = `${(gameState.exp / expNeeded) * 100}%`;
+            
+            renderTasks();
+        }
+        
+        // Render tasks
+        function renderTasks() {
+            const dailyContainer = document.getElementById('dailyTasks');
+            const specialContainer = document.getElementById('specialTasks');
+            
+            dailyContainer.innerHTML = '';
+            specialContainer.innerHTML = '';
+            
+            // Render daily tasks
+            gameState.dailyTasks.forEach((task, index) => {
+                const taskElement = createTaskElement(task, index, 'daily');
+                dailyContainer.appendChild(taskElement);
+            });
+            
+            // Render special tasks
+            gameState.specialTasks.forEach((task, index) => {
+                const taskElement = createTaskElement(task, index, 'special');
+                specialContainer.appendChild(taskElement);
+            });
+        }
+        
+        // Create task element
+        function createTaskElement(task, index, type) {
+            const div = document.createElement('div');
+            div.className = 'task-item';
+            
+            const checkbox = document.createElement('div');
+            checkbox.className = `task-checkbox ${task.completed ? 'completed' : ''}`;
+            checkbox.onclick = () => toggleTask(index, type);
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'task-name';
+            nameSpan.textContent = task.name;
+            nameSpan.style.cursor = 'pointer';
+            nameSpan.onclick = () => editTaskName(index, type, task.name);
+            
+            const expSpan = document.createElement('span');
+            expSpan.className = 'task-exp';
+            expSpan.textContent = `+${type === 'daily' ? 25 : 10} EXP`;
+            
+            div.appendChild(checkbox);
+            div.appendChild(nameSpan);
+            div.appendChild(expSpan);
+            
+            if (type === 'special') {
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-task';
+                deleteBtn.innerHTML = '×';
+                deleteBtn.onclick = () => deleteSpecialTask(index);
+                div.appendChild(deleteBtn);
+            }
+            
+            return div;
+        }
+        
+        // Toggle task completion
+        function toggleTask(index, type) {
+            const tasks = type === 'daily' ? gameState.dailyTasks : gameState.specialTasks;
+            const task = tasks[index];
+            const wasCompleted = task.completed;
+            
+            // Store previous values for comparison
+            const previousLevel = gameState.level;
+            const previousRank = getRank(gameState.tasksCompleted);
+            
+            task.completed = !task.completed;
+            
+            if (task.completed && !wasCompleted) {
+                const expGain = type === 'daily' ? 25 : 10;
+                gameState.tasksCompleted++;
+                gainExp(expGain);
+            } else if (!task.completed && wasCompleted) {
+                const expLoss = type === 'daily' ? 25 : 10;
+                gameState.tasksCompleted = Math.max(0, gameState.tasksCompleted - 1);
+                gameState.exp = Math.max(0, gameState.exp - expLoss);
+            }
+            
+            // Check for rank and title changes
+            const newRank = getRank(gameState.tasksCompleted);
+            const newTitle = getTitle(gameState.level);
+            
+            saveGameState();
+            updateUI();
+            
+            // Show notifications for changes
+            if (newRank !== previousRank) {
+                showRankUpNotification(newRank);
+            }
+            
+            if (gameState.level !== previousLevel) {
+                const newTitleAfterLevel = getTitle(gameState.level);
+                if (newTitleAfterLevel !== getTitle(previousLevel)) {
+                    setTimeout(() => showTitleChangeNotification(newTitleAfterLevel), 2500);
+                }
+            }
+        }
+        
+        // Edit task name
+        function editTaskName(index, type, currentName) {
+            showModal('EDIT TASK NAME', 'Enter new task name:', [
+                { text: 'SAVE', action: (input) => {
+                    if (input.trim()) {
+                        const tasks = type === 'daily' ? gameState.dailyTasks : gameState.specialTasks;
+                        tasks[index].name = input.trim();
+                        saveGameState();
+                        updateUI();
+                    }
+                }},
+                { text: 'CANCEL', action: null }
+            ], true, currentName);
+        }
+        
+        // Add special task
+        function addSpecialTask() {
+            showModal('ADD SPECIAL TASK', 'Enter task name:', [
+                { text: 'ADD', action: (input) => {
+                    if (input.trim()) {
+                        gameState.specialTasks.push({ name: input.trim(), completed: false });
+                        saveGameState();
+                        updateUI();
+                    }
+                }},
+                { text: 'CANCEL', action: null }
+            ], true);
+        }
+        
+        // Delete special task
+        function deleteSpecialTask(index) {
+            showModal('DELETE TASK', 'Are you sure you want to delete this task?', [
+                { text: 'DELETE', action: () => {
+                    gameState.specialTasks.splice(index, 1);
+                    saveGameState();
+                    updateUI();
+                }},
+                { text: 'CANCEL', action: null }
+            ]);
+        }
+        
+        // Gain experience
+        function gainExp(amount) {
+            gameState.exp += amount;
+            const expNeeded = 100;
+            
+            if (gameState.exp >= expNeeded) {
+                levelUp();
+            }
+        }
+        
+        // Level up
+        function levelUp() {
+            const expNeeded = 100;
+            gameState.exp -= expNeeded;
+            gameState.level++;
+            
+            showLevelUpAnimation();
+            
+            if (gameState.exp >= 100) {
+                setTimeout(() => levelUp(), 2000);
+            }
+        }
+        
+        // Show level up animation
+        function showLevelUpAnimation() {
+            const animation = document.createElement('div');
+            animation.className = 'level-up-animation';
+            animation.textContent = `LEVEL UP! ${gameState.level}`;
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                document.body.removeChild(animation);
+            }, 2000);
+        }
+        
+        // Show rank up notification
+        function showRankUpNotification(newRank) {
+            const animation = document.createElement('div');
+            animation.className = 'level-up-animation';
+            animation.style.color = '#00ff88';
+            animation.style.textShadow = '0 0 20px #00ff88';
+            animation.textContent = `RANK UP! ${newRank}`;
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                document.body.removeChild(animation);
+            }, 2000);
+        }
+        
+        // Show title change notification
+        function showTitleChangeNotification(newTitle) {
+            const animation = document.createElement('div');
+            animation.className = 'level-up-animation';
+            animation.style.color = '#ff8800';
+            animation.style.textShadow = '0 0 20px #ff8800';
+            animation.textContent = `NEW TITLE: ${newTitle.toUpperCase()}`;
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                document.body.removeChild(animation);
+            }, 2000);
+        }
+        
+        // End day
+        function endDay(result) {
+            let message = '';
+            let action = null;
+            
+            if (result === 'success') {
+                const allDailyCompleted = gameState.dailyTasks.every(task => task.completed);
+                if (!allDailyCompleted) {
+                    showModal('INCOMPLETE TASKS', 'You must complete all daily tasks to choose SUCCESS.', [
+                        { text: 'OK', action: null }
+                    ]);
+                    return;
+                }
+                message = 'All tasks completed! +25 EXP bonus and tasks reset.';
+                action = () => {
+                    gainExp(25);
+                    resetTasks();
+                };
+            } else if (result === 'safe') {
+                message = 'Day ended safely. Tasks will be reset with no penalty.';
+                action = () => resetTasks();
+            } else if (result === 'fail') {
+                message = 'Day failed. -1 Level penalty and tasks reset.';
+                action = () => {
+                    gameState.level = Math.max(1, gameState.level - 1);
+                    gameState.exp = 0;
+                    resetTasks();
+                };
+            }
+            
+            showModal('END DAY', message, [
+                { text: 'CONFIRM', action },
+                { text: 'CANCEL', action: null }
+            ]);
+        }
+        
+        // Reset tasks
+        function resetTasks() {
+            // Reset daily tasks
+            gameState.dailyTasks.forEach(task => task.completed = false);
+            
+            // Remove all special tasks
+            gameState.specialTasks = [];
+            
+            saveGameState();
+            updateUI();
+        }
+        
+        // Show modal
+        function showModal(title, message, buttons, hasInput = false, defaultValue = '') {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const modalButtons = document.getElementById('modalButtons');
+            
+            modalTitle.textContent = title;
+            modalButtons.innerHTML = '';
+            
+            if (hasInput) {
+                modalMessage.innerHTML = `
+                    <div style="margin-bottom: 15px;">${message}</div>
+                    <input type="text" id="modalInput" style="width: 100%; padding: 10px; background: rgba(255,215,0,0.1); border: 1px solid #ffd700; border-radius: 5px; color: #ffd700; font-family: 'Orbitron', monospace;" maxlength="50" value="${defaultValue}">
+                `;
+            } else {
+                modalMessage.textContent = message;
+            }
+            
+            buttons.forEach(button => {
+                const btn = document.createElement('button');
+                btn.className = `modal-btn ${button.text === 'CANCEL' || button.text === 'DELETE' ? 'cancel' : ''}`;
+                btn.textContent = button.text;
+                btn.onclick = () => {
+                    if (button.action) {
+                        const input = hasInput ? document.getElementById('modalInput').value : null;
+                        button.action(input);
+                    }
+                    modal.style.display = 'none';
+                };
+                modalButtons.appendChild(btn);
+            });
+            
+            modal.style.display = 'flex';
+            
+            if (hasInput) {
+                setTimeout(() => {
+                    const input = document.getElementById('modalInput');
+                    input.focus();
+                    input.select();
+                }, 100);
+            }
+        }
+        
+        // Username change handler
+        document.getElementById('username').addEventListener('input', function() {
+            gameState.username = this.value;
+            saveGameState();
+        });
+        
+        // Initialize app
+        loadGameState();
+        updateUI();
+        
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9661d600412998b3',t:'MTc1MzY3OTA2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
